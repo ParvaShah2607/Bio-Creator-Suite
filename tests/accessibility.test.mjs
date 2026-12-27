@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { browserSession } from './browser-helper.mjs';
 
-test('keyboard dialogs, four-language reflow, labels and memory-only network boundary', { timeout: 120000 }, async () => {
+test('keyboard dialogs, four-language reflow, labels and device-only draft network boundary', { timeout: 120000 }, async () => {
     const browser = await browserSession();
     try {
         await browser.command('Network.enable');
@@ -58,8 +58,8 @@ test('keyboard dialogs, four-language reflow, labels and memory-only network bou
             await browser.command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
             assert.equal(await browser.evaluate("document.getElementById('templateModal').open"),false);
         }
-        const privacy=await browser.evaluate(`({local:Object.keys(localStorage),session:Object.keys(sessionStorage)})`);
-        assert.deepEqual(privacy,{local:['biodataLanguage'],session:[]});
+        const privacy=await browser.evaluate(`({local:Object.keys(localStorage).sort(),session:Object.keys(sessionStorage)})`);
+        assert.deepEqual(privacy,{local:['biodataDraft','biodataLanguage'],session:[]});
         const contrast=await browser.evaluate(`(() => {
             function luminance(color){
                 const parts=color.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);

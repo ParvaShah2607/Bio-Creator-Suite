@@ -97,7 +97,7 @@ test('static entry, safe four-language rendering, and complete field/template in
         })()`);
         assert.equal(creator.step, 'review');
         assert.equal(creator.value, 'Synthetic fullName');
-        assert.deepEqual(creator.storedKeys, ['biodataLanguage']);
+        assert.deepEqual(creator.storedKeys.filter(key => !['biodataDraft', 'biodataLanguage'].includes(key)), []);
         for (const width of [320, 390, 768, 1024, 1440]) {
             await browser.command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
             const size = await browser.evaluate(`({viewport:innerWidth, width:document.documentElement.scrollWidth})`);
