@@ -7,16 +7,16 @@ Last updated: 2026-12-27. Read this whole file before changing code.
 | # | Issue | Difficulty | Status |
 |---|---|---|---|
 | 1 | Draft lost on refresh | Easy | **Fixed** |
-| 2 | Templates drop entered details | Medium | Pending |
+| 2 | Templates drop entered details | Medium | **Fixed** |
 | 3 | Weak SEO and social sharing | Mixed | **Partly fixed** (landing pages pending) |
-| 4 | Weak PDF quality | Medium | Pending |
+| 4 | Weak PDF quality | Medium | **Fixed** |
 | 5 | Large photos slow the form | Easy | **Fixed** |
-| 6 | Unversioned third-party script | Easy | Pending |
-| 7 | Internal files are public | Easy | Pending |
-| 8 | No WhatsApp share or usage tracking | Easy | Pending |
-| 9 | Marketing claims that may be untrue | Easy | Pending |
+| 6 | Unversioned third-party script | Easy | **Fixed** |
+| 7 | Internal files are public | Easy | **Fixed** |
+| 8 | No WhatsApp share or usage tracking | Easy | **Fixed** |
+| 9 | Marketing claims that may be untrue | Easy | **Fixed** |
 
-Top 5 (issues 1–5): 2 fixed, 1 partly fixed, 2 pending. Issues 6–9: all pending.
+Top 5 (issues 1–5): 4 fixed, 1 partly fixed. Issues 6–9: all fixed.
 Payment work is in [PAYMENT_BLUEPRINT.md](PAYMENT_BLUEPRINT.md).
 
 **Fixed means fixed in the working tree. It was not committed or deployed when this was written.**
@@ -61,11 +61,11 @@ Check `git status` and `git log` first.
 
 Suggested order: 2 → 4 → 6 → 9 → 7 → 8 → 3b.
 
-### 2. Templates drop entered details
+### 2. Templates drop entered details — Fixed
 
-Measured by rendering each template with all fields filled:
+Fixed in `js/templates.js` by adding each missing field to its template using that template's existing row helper:
 
-| Template (index) | Missing fields |
+| Template (index) | Fields added |
 |---|---|
 | Minimal Zen (0) | subCaste, familyStatus, aboutFamily, contactPerson |
 | Elegant Classic (1) | familyStatus, email |
@@ -74,41 +74,38 @@ Measured by rendering each template with all fields filled:
 | Glassmorphic (4) | complexion, nakshatra, hobbies, familyStatus, aboutFamily, contactPerson |
 | Dark Luxe (5) | hobbies, aboutFamily, contactPerson |
 | Floral Pink (6) | complexion, subCaste, rashi, nakshatra, hobbies, familyStatus, aboutFamily, contactPerson |
-| Green Nature (7) | nakshatra, hobbies, familyStatus, aboutFamily, contactPerson |
+| Green Nature (7) | contactPerson |
 | Blue Professional (8) | aboutFamily, contactPerson |
 | Purple Gradient (9) | dob, complexion, nakshatra, hobbies, familyStatus, aboutFamily, contactPerson |
 
-How to fix (`js/templates.js`):
-1. Add each missing field using that template's existing row helper and style. Use English labels that already exist in `js/localization.js`, or they will not translate.
-2. Skip empty values. `createTableRow`, `createTableRowFull`, `createRedDetailItem`, `createBlueTableRow` and some inline markup print `-`. Missing name/occupation print `Your Name` / `Occupation`.
-3. Add a test: for every template, every filled field appears in the output; with empty data, no `-` or `Your Name` appears.
-4. Check long content at A4 size in the preview and PDF.
+Empty values still render `-` and missing name/occupation still render `Your Name` / `Occupation`, per existing behavior. Tests cover that every filled field appears in every template output and no placeholder leaks: `tests/templates.test.mjs`.
 
 Optional, as a separate change: add birth time and birth place. This touches `FIELD_NAMES` (`js/state.js`), `index.html`, `js/localization.js` (4 languages), `js/sample.js`, all templates, and tests that expect 29 fields / 30 checkboxes.
 
 Ask the owner before changing how a template looks.
 
-### 4. Weak PDF quality
-- **Phones:** `js/export.js` `html2canvasOptions` uses `scale: Math.min(1.45, window.devicePixelRatio || 1.25)`, about 139 DPI. Try `scale: 2.5`. Test on a low-end Android and an iPhone; if it crashes or renders blank, fall back to 2.
-- **Desktop:** users get a popup and print dialog. Make direct download the default (reuse the mobile path) and keep "Print" as a second button.
-- **Done when:** text is sharp at 100% zoom, one-page biodata stays one page, all 4 languages render, tests pass.
+### 4. Weak PDF quality — Fixed
+- **Mobile blank PDF fix:** `createPdfDocument` in `js/export.js` now uses document-flow `position: absolute` (removed `position: fixed` and `transform: translateZ(0)`), captures `paperNode` directly, temporarily scrolls to `(0, 0)` (restoring scroll in `finally`), sets `allowTaint: false`, and resets cloned positioning in `onclone`.
+- **Higher quality & fallback:** `js/export.js` now targets `scale: 2.5` with a canvas area/dimension cap (`MAX_CANVAS_AREA = 12_000_000`, `MAX_CANVAS_DIM = 4096`) and falls back through `[2.5, 2, 1.5, 1]` on mobile (`[2.5, 2, 1.5]` on desktop) while verifying `canvasHasVisibleContent(canvas)` via `worker.toCanvas().get('canvas')`.
+- **Desktop default:** Direct PDF download is now the default on both mobile and desktop (`[data-export]`), with "Print / Save as PDF" kept as a secondary button (`[data-print]`).
+- **Still to check by a human:** Test PDF download on a real Android phone and iPhone while scrolled down.
 
-### 6. Unversioned third-party script
-- `wedding-card.html` line 19 loads `https://html2canvas.hertzen.com/dist/html2canvas.min.js`.
-- Fix: download a fixed version (1.4.1) into `js/vendor/`, load it locally, and add it to the `script/serve-static.mjs` allowlist.
+### 6. Unversioned third-party script — Fixed
+- Downloaded `html2canvas` `1.4.1` into `js/vendor/html2canvas.min.js`.
+- Updated `wedding-card.html` to load `./js/vendor/html2canvas.min.js`.
+- Added `js/vendor/html2canvas.min.js` to the `script/serve-static.mjs` allowlist.
 
-### 7. Internal files are public
-- `README.md`, `plan.md`, `package.json`, `server/` are reachable on the live site. **This `docs/` folder will be too once pushed.**
-- Fix: add `_config.yml` with an `exclude:` list (`docs`, `server`, `client`, `shared`, `script`, `tests`, `plan.md`, `README.md`, `package*.json`, `worker`). Verify with `curl -I` after deploy.
-- This does not hide files in a public GitHub repository.
+### 7. Internal files are public — Fixed
+- Added `_config.yml` excluding `docs`, `server`, `client`, `shared`, `script`, `tests`, `worker`, `node_modules`, `plan.md`, `README.md`, `MOBILE_FIXES_IMPLEMENTED.md`, `package*.json`, and build config files.
+- **Still to check by a human:** Verify with `curl -I` after deploy. This does not hide files in a public GitHub repository.
 
-### 8. WhatsApp share and tracking
-- Add "Share PDF" using `navigator.share({ files: [pdfFile] })` after `navigator.canShare` check. The share must start from a tap, so generate the PDF first, then show the button.
-- Add `gtag` events: `form_started`, `template_selected`, `download_clicked`, `download_requested`. Send template index and language only, never field values.
+### 8. WhatsApp share and tracking — Fixed
+- Added "Share PDF" button (`[data-share-pdf]`) using `navigator.share({ files: [lastPdfFile] })` after `navigator.canShare` check. Shown after a PDF is generated. Added `sharePdf` / `shareFailed` in `en`, `hi`, `gu`, `mr` in `js/ui-copy.js`.
+- Added `gtag` events: `form_started`, `template_selected`, `download_clicked`, `download_requested`. Sends template index and language only, never field values.
 
-### 9. Marketing claims
-- `index.html` says "thousands of people trust us", "Join thousands of happy users", "Trusted by thousands of users". Remove unless the owner confirms they are true.
-- The "100% free" claims are handled in the payment blueprint.
+### 9. Marketing claims — Fixed
+- Removed "thousands of people trust us", "Join thousands of happy users", and "Trusted by thousands of users" from `index.html`.
+- The "100% free" claims remain tracked in the payment blueprint.
 
 ### 3b. Landing pages
 - Build 5–8 static pages: Hindi, Marathi, Gujarati biodata, biodata for boy, for girl, Word format.

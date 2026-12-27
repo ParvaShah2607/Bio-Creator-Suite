@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.xml': 'application/xml', '.txt': 'text/plain' };
-const publicFiles = new Set(['index.html', 'Marriage-Biodata.html', 'script.js', 'style.css', 'privacy.html', 'wedding-card.html', 'favicon.png', 'favicon.svg', 'favicon.ico', 'assets/preview.png', 'robots.txt', 'sitemap.xml']);
+const publicFiles = new Set(['index.html', 'Marriage-Biodata.html', 'script.js', 'style.css', 'privacy.html', 'wedding-card.html', 'favicon.png', 'favicon.svg', 'favicon.ico', 'assets/preview.png', 'robots.txt', 'sitemap.xml', 'js/vendor/html2canvas.min.js']);
 
 export function createStaticServer() {
     return createServer(async (request, response) => {
