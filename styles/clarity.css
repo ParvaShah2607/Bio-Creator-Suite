@@ -44,8 +44,12 @@
 .clarity .btn-primary, .clarity .nav-cta { color: white !important; background: var(--primary); box-shadow: none; border-radius: 8px; }
 .clarity .btn-primary:hover { background: var(--primary-dark); transform: none; }
 .clarity .btn-outline, .clarity .btn-glass { color: var(--primary); background: white; border: 1px solid var(--border-form); border-radius: 8px; }
-.clarity .navbar { background: #fbf7f0f5; backdrop-filter: blur(12px); }
-.clarity .mobile-menu { background: var(--bg-dark); }
+/* No backdrop-filter here: it would size the fixed mobile menu to the navbar instead of the screen. */
+.clarity .navbar { background: #fbf7f0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.clarity .mobile-menu { background: var(--bg-dark); overflow-y: auto; padding-bottom: 32px; }
+.clarity .mobile-menu > * { flex-shrink: 0; }
+.clarity .mobile-menu-btn[aria-expanded="true"] .menu-icon { display: none; }
+.clarity .mobile-menu-btn[aria-expanded="true"] .close-icon { display: inline !important; } /* overrides the inline display:none */
 .clarity .gradient-orb { display: none; }
 .clarity .section-title { letter-spacing: -.035em; }
 .clarity .section-badge, .clarity .hero-badge { color: var(--primary); background: #eee5da; border-color: var(--border-light); }

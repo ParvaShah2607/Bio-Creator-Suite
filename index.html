@@ -17,16 +17,20 @@
     <meta name="description" content="Create marriage biodata online free. Download biodata for marriage in PDF format. 10+ templates, easy to use biodata maker at biodata-pro.in.">
     <meta name="keywords" content="marriage biodata format, create marriage biodata online, marriage biodata format pdf, biodata for marriage, free marriage biodata maker">
     <link rel="canonical" href="https://biodata-pro.in/">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="./favicon.png" type="image/png" sizes="96x96">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Marriage Biodata Format PDF | Free Biodata Maker Online">
     <meta property="og:description" content="Premium marriage biodata maker with 10+ modern templates, instant preview, and PDF download.">
     <meta property="og:url" content="https://biodata-pro.in/">
-    <meta property="og:image" content="/assets/preview.png">
+    <meta property="og:image" content="https://biodata-pro.in/assets/preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:site_name" content="biodata-pro">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Marriage Biodata Format PDF | Free Biodata Maker Online">
     <meta name="twitter:description" content="Premium marriage biodata maker with 10+ modern templates, instant preview, and PDF download.">
-    <meta name="twitter:image" content="/assets/preview.png">
+    <meta name="twitter:image" content="https://biodata-pro.in/assets/preview.png">
     <meta name="twitter:site" content="@biodata_pro">
     
     <!-- Fonts -->
@@ -457,9 +461,10 @@
                             </button>
                             <button type="button" class="form-tab" data-tab="review"><span data-i18n="review">Design &amp; review</span></button>
                         </div>
-                        <p class="draft-notice" data-i18n="draftNotice">Your draft stays in this tab. No account or cloud storage. Export before you leave.</p>
+                        <p class="draft-notice" data-i18n="draftNotice">Your draft is saved only on this device. No account or cloud storage. On a shared computer, clear your data when you finish.</p>
                         <button type="button" id="manageFields" class="btn btn-outline" data-manage-fields data-i18n="manageFields">Manage optional fields</button>
                         <p id="hiddenCount" class="helper-text"></p>
+                        <button type="button" id="clearData" class="btn btn-outline" data-i18n="clearData">Clear my data</button>
                         <button type="button" class="btn btn-outline mobile-preview-button" data-preview data-i18n="preview">Preview</button>
                     </div>
                     
@@ -483,7 +488,7 @@
                                             <polyline points="21 15 16 10 5 21"/>
                                         </svg>
                                         <span>Click to upload photo</span>
-                                        <small data-i18n="imageHint">Choose an image from your device. It stays in this tab.</small>
+                                        <small data-i18n="imageHint">Choose an image from your device. It stays on your device.</small>
                                     </div>
                                     <img id="photoPreview" class="photo-preview" alt="Preview" hidden>
                                 </button>
@@ -1009,7 +1014,7 @@
     </dialog>
     <dialog id="fieldDialog" aria-labelledby="fieldDialogTitle" aria-describedby="fieldDialogHelp">
         <div class="dialog-heading"><h2 id="fieldDialogTitle" data-i18n="manageFields">Manage optional fields</h2><button type="button" id="closeFields" class="btn btn-outline" data-i18n="close">Close</button></div>
-        <p id="fieldDialogHelp" data-i18n="fieldHelp">Choose what to include. Hiding a field keeps its value in this tab.</p>
+        <p id="fieldDialogHelp" data-i18n="fieldHelp">Choose what to include. Hiding a field keeps its value on this device.</p>
         <button type="button" id="includeAll" class="btn btn-outline" data-i18n="includeAll">Include all fields</button>
         <div id="fieldChoices"></div>
     </dialog>

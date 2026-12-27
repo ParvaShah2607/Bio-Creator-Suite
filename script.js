@@ -6,6 +6,7 @@ import { renderTemplateInto } from './js/rendering.js';
 import { handleDownload, isMobilePdfFlow } from './js/export.js';
 import { contactErrors, calculateAge } from './js/validation.js';
 import { selectPhoto, removePhoto } from './js/photo.js';
+import { loadDraft, autosaveDraft, restoreChoices, discardDraft } from './js/draft.js';
 import { setupDialogKeyboard } from './js/dialogs.js';
 
 const byId = id => document.getElementById(id);
@@ -84,7 +85,9 @@ function renderPreview() {
     cancelAnimationFrame(previewFrame);
     previewFrame = requestAnimationFrame(() => {
         const hasContent = store.hasContent();
-        for (const id of ['inlinePaper', 'biodataPaper']) {
+        // The dialog copy is only rendered while open; showPreview() renders it on demand.
+        const papers = byId('templateModal').open ? ['inlinePaper', 'biodataPaper'] : ['inlinePaper'];
+        for (const id of papers) {
             const paper = byId(id);
             paper.hidden = !hasContent;
             if (hasContent) renderTemplateInto(paper, store.getData());
@@ -247,8 +250,10 @@ function initialize() {
     setupDialogKeyboard();
     setupNavigation();
     byId('biodataForm').addEventListener('submit', event => event.preventDefault());
+    const draft = loadDraft();
     for (const field of FIELD_NAMES) {
         const input = byId(field);
+        if (typeof draft.values?.[field] === 'string') input.value = draft.values[field];
         if (field === 'contactNumber' || field === 'email') {
             const error = document.createElement('p');
             error.id = `${field}Error`;
@@ -271,6 +276,19 @@ function initialize() {
         const age = calculateAge(byId('dob').value);
         byId('age').value = age;
         store.setField('age', age);
+    });
+    restoreChoices(draft);
+    autosaveDraft(() => announce(t('draftStorageError')));
+    byId('clearData')?.addEventListener('click', () => {
+        if (!confirm(t('clearConfirm'))) return;
+        try {
+            discardDraft();
+        } catch {
+            announce(t('draftStorageError'));
+            return;
+        }
+        byId('biodataForm').reset();
+        location.reload();
     });
     byId('photoInput').addEventListener('change', event => selectPhoto(event.target.files?.[0]));
     byId('photoUploadArea').addEventListener('click', () => byId('photoInput').click());

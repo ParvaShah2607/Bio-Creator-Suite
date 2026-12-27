@@ -4,8 +4,9 @@
 
 The redesign uses the root `index.html`, `style.css`, `styles/clarity.css`,
 `script.js` and `js/` ES modules. There is no build step for this application;
-serve these files over HTTP(S), not `file://`. Biodata and photos stay in memory.
-Only the language preference is persisted. The existing analytics, font and PDF
+serve these files over HTTP(S), not `file://`. The draft (including a
+shrunk photo) and the language preference are saved in `localStorage` on the
+user's device only; "Clear my data" removes the draft. The existing analytics, font and PDF
 CDN integrations remain; local drafts do not imply zero third-party requests.
 The actual source inventory is 29 ordinary fields plus photo (30 controls); the
 earlier audit incorrectly counted 30 ordinary fields. All are retained.
