@@ -3,7 +3,7 @@ import { sampleData, defaultPhoto } from './js/sample.js';
 import { t, applyLanguage, detectLanguageFromUrl } from './js/localization.js';
 import { templates } from './js/templates.js';
 import { renderTemplateInto } from './js/rendering.js';
-import { handleDownload, isMobilePdfFlow } from './js/export.js';
+import { handleDownload, handlePrintExport, shareLastPdf } from './js/export.js';
 import { contactErrors, calculateAge } from './js/validation.js';
 import { selectPhoto, removePhoto } from './js/photo.js';
 import { loadDraft, autosaveDraft, restoreChoices, discardDraft } from './js/draft.js';
@@ -183,7 +183,9 @@ function refreshLanguage() {
     renderDiscovery();
     updateFields();
     document.querySelectorAll('.stage-heading').forEach(heading => { heading.textContent = t(heading.dataset.i18n); });
-    document.querySelectorAll('[data-export] span').forEach(span => { span.textContent = t(isMobilePdfFlow() ? 'downloadPdf' : 'printPdf'); });
+    document.querySelectorAll('[data-export] span').forEach(span => { span.textContent = t('downloadPdf'); });
+    document.querySelectorAll('[data-print] span').forEach(span => { span.textContent = t('printPdf'); });
+    document.querySelectorAll('[data-share-pdf] span').forEach(span => { span.textContent = t('sharePdf'); });
     byId('languageSelect').setAttribute('aria-label', t('selectLanguage'));
     byId('closeModal').setAttribute('aria-label', t('backToEdit'));
     byId('photoUploadArea').setAttribute('aria-label', t('uploadPhoto'));
@@ -251,6 +253,7 @@ function initialize() {
     setupNavigation();
     byId('biodataForm').addEventListener('submit', event => event.preventDefault());
     const draft = loadDraft();
+    let formStarted = false;
     for (const field of FIELD_NAMES) {
         const input = byId(field);
         if (typeof draft.values?.[field] === 'string') input.value = draft.values[field];
@@ -263,6 +266,10 @@ function initialize() {
         }
         store.setField(field, input.value);
         const change = () => {
+            if (!formStarted && typeof window.gtag === 'function') {
+                formStarted = true;
+                window.gtag('event', 'form_started', { language: store.state.language });
+            }
             store.setField(field, input.value);
             input.setCustomValidity('');
             input.removeAttribute('aria-invalid');
@@ -311,7 +318,11 @@ function initialize() {
         byId(id).addEventListener('click', event => {
             const button = event.target.closest('[data-template-idx]');
             if (!button) return;
-            store.selectTemplate(Number(button.dataset.templateIdx));
+            const idx = Number(button.dataset.templateIdx);
+            store.selectTemplate(idx);
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', 'template_selected', { template_index: idx, language: store.state.language });
+            }
             if (id === 'templateGallery') switchToTab('personal');
         });
     }
@@ -327,10 +338,15 @@ function initialize() {
     document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => {
         if (validateForExport()) handleDownload();
     }));
+    document.querySelectorAll('[data-print]').forEach(button => button.addEventListener('click', () => {
+        if (validateForExport()) handlePrintExport();
+    }));
+    document.querySelectorAll('[data-share-pdf]').forEach(button => button.addEventListener('click', () => {
+        shareLastPdf();
+    }));
     applyLanguage(detectLanguageFromUrl());
     window.addEventListener('resize', () => {
         scaleDocuments();
-        document.querySelectorAll('[data-export] span').forEach(span => { span.textContent = t(isMobilePdfFlow() ? 'downloadPdf' : 'printPdf'); });
     });
     const previewObserver = new ResizeObserver(scaleDocuments);
     previewObserver.observe(byId('inlinePreviewFrame'));

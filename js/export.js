@@ -13,6 +13,13 @@ const HTML2PDF_SOURCES = [
 ];
 
 let html2pdfLoaderPromise = null;
+let lastPdfFile = null;
+
+function trackEvent(name, params = {}) {
+    if (typeof window.gtag === 'function') {
+        window.gtag('event', name, params);
+    }
+}
 
 function loadExternalScript(src, attrs = {}) {
     return new Promise((resolve, reject) => {
@@ -75,10 +82,23 @@ const PDF_LOADER_ID = 'pdfDownloadOverlay';
 const MOBILE_PDF_BREAKPOINT = 768;
 const PDF_GENERATION_TIMEOUT_MS = 45000;
 const PDF_CAPTURE_WIDTH = 794;
+const MAX_CANVAS_AREA = 12000000;
+const MAX_CANVAS_DIM = 4096;
 let activeJob = null;
 
 function notify(key) {
     document.querySelectorAll('[data-export-status], #creatorStatus').forEach(node => { node.textContent = t(key); });
+}
+
+function setExportButtonsDisabled(disabled) {
+    document.querySelectorAll('[data-export], [data-print]').forEach(button => { button.disabled = disabled; });
+}
+
+function updateShareButtons(file) {
+    const canShare = Boolean(file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }));
+    document.querySelectorAll('[data-share-pdf]').forEach(button => {
+        button.hidden = !canShare;
+    });
 }
 
 function createJob() {
@@ -145,9 +165,11 @@ function setPdfLoaderMessage(message) {
 }
 
 function createPdfDocument(data) {
+    // Use document-flow absolute positioning (never position:fixed or transform:translateZ(0))
+    // so html2pdf/html2canvas captures the template cleanly on scrolled mobile viewports.
     const wrapper = document.createElement('div');
     Object.assign(wrapper.style, {
-        position: 'fixed',
+        position: 'absolute',
         top: '0',
         left: '0',
         width: `${PDF_CAPTURE_WIDTH}px`,
@@ -156,12 +178,12 @@ function createPdfDocument(data) {
         zIndex: '9998',
         pointerEvents: 'none',
         overflow: 'visible',
-        opacity: '1',
-        transform: 'translateZ(0)'
+        opacity: '1'
     });
 
     const paperNode = document.createElement('div');
     paperNode.className = 'biodata-paper';
+    paperNode.style.position = 'relative';
     paperNode.style.width = `${PDF_CAPTURE_WIDTH}px`;
     paperNode.style.maxWidth = `${PDF_CAPTURE_WIDTH}px`;
     paperNode.style.minHeight = '0';
@@ -185,6 +207,24 @@ function createPdfDocument(data) {
 function isMobilePdfFlow() {
     return window.matchMedia(`(max-width: ${MOBILE_PDF_BREAKPOINT}px)`).matches ||
         /Android|webOS|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent);
+}
+
+function computeSafeScale(width, height, preferredScale = 2.5) {
+    const safeWidth = Math.max(1, width);
+    const safeHeight = Math.max(1, height);
+    const areaScale = Math.sqrt(MAX_CANVAS_AREA / (safeWidth * safeHeight));
+    const dimScale = Math.min(MAX_CANVAS_DIM / safeWidth, MAX_CANVAS_DIM / safeHeight);
+    return Math.max(1, Math.min(preferredScale, areaScale, dimScale));
+}
+
+function buildScaleCandidates(width, height) {
+    const preferred = isMobilePdfFlow() ? [2.5, 2, 1.5, 1] : [2.5, 2, 1.5];
+    const scales = [];
+    for (const target of preferred) {
+        const safe = Math.round(computeSafeScale(width, height, target) * 100) / 100;
+        if (!scales.includes(safe)) scales.push(safe);
+    }
+    return scales;
 }
 
 function withTimeout(promise, timeoutMs, message) {
@@ -293,10 +333,66 @@ function createPdfBlobFromCanvas(canvas) {
     return pdf.output('blob');
 }
 
-async function createMobilePdfBlob(pdfDocument, html2canvasOptions) {
+function makeHtml2CanvasOptions(scale, captureHeight) {
+    return {
+        scale,
+        useCORS: true,
+        allowTaint: false,
+        backgroundColor: '#ffffff',
+        logging: false,
+        imageTimeout: 15000,
+        removeContainer: true,
+        scrollX: 0,
+        scrollY: 0,
+        width: PDF_CAPTURE_WIDTH,
+        height: captureHeight,
+        windowWidth: PDF_CAPTURE_WIDTH,
+        windowHeight: captureHeight,
+        onclone(clonedDoc) {
+            clonedDoc.documentElement.style.scrollBehavior = 'auto';
+            const clonedPaper = clonedDoc.querySelector('.biodata-paper');
+            if (clonedPaper) {
+                clonedPaper.style.position = 'static';
+                clonedPaper.style.transform = 'none';
+                clonedPaper.style.opacity = '1';
+                clonedPaper.style.margin = '0';
+            }
+        }
+    };
+}
+
+async function renderWithHtml2Pdf(target, html2canvasOptions) {
+    const worker = window.html2pdf().set({
+        margin: 0,
+        image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: html2canvasOptions,
+        jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait',
+            compress: true
+        },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    }).from(target);
+
+    if (typeof worker.toCanvas === 'function' && typeof worker.get === 'function') {
+        const canvasWorker = worker.toCanvas();
+        const canvas = await canvasWorker.get('canvas');
+        if (!canvas?.width || !canvas?.height || !canvasHasVisibleContent(canvas)) {
+            return null;
+        }
+        return canvasWorker.toImg().toPdf().outputPdf('blob');
+    }
+
+    return worker.outputPdf('blob');
+}
+
+async function createDirectPdfBlob(pdfDocument, captureHeight) {
+    const scales = buildScaleCandidates(PDF_CAPTURE_WIDTH, captureHeight);
+
     if (typeof window.html2canvas === 'function' && window.jspdf?.jsPDF) {
         const canvas = await withTimeout(
-            window.html2canvas(pdfDocument.wrapper, html2canvasOptions),
+            window.html2canvas(pdfDocument.paperNode, makeHtml2CanvasOptions(scales[0], captureHeight)),
             PDF_GENERATION_TIMEOUT_MS,
             'PDF preview generation took too long. Please try again after closing other tabs.'
         );
@@ -308,28 +404,37 @@ async function createMobilePdfBlob(pdfDocument, html2canvasOptions) {
         return createPdfBlobFromCanvas(canvas);
     }
 
-    return withTimeout(
-        window.html2pdf().set({
-            margin: 0,
-            image: { type: 'jpeg', quality: 0.92 },
-            html2canvas: html2canvasOptions,
-            jsPDF: {
-                unit: 'mm',
-                format: 'a4',
-                orientation: 'portrait',
-                compress: true
-            },
-            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-        }).from(pdfDocument.wrapper).outputPdf('blob'),
-        PDF_GENERATION_TIMEOUT_MS,
-        'PDF generation took too long. Please try again after closing other tabs.'
-    );
+    let lastError;
+    for (const scale of scales) {
+        try {
+            const blob = await withTimeout(
+                renderWithHtml2Pdf(pdfDocument.paperNode, makeHtml2CanvasOptions(scale, captureHeight)),
+                PDF_GENERATION_TIMEOUT_MS,
+                'PDF generation took too long. Please try again after closing other tabs.'
+            );
+            if (blob instanceof Blob && blob.size >= 100) {
+                return blob;
+            }
+            lastError = new Error('The PDF preview rendered blank. Please try the download again.');
+        } catch (error) {
+            lastError = error;
+            if (scale === scales.at(-1)) throw error;
+        }
+    }
+
+    throw lastError || new Error('PDF_EMPTY');
 }
 
-async function handleMobilePdfDownload(data, job) {
+async function handleDirectPdfDownload(data, job) {
     let pdfDocument;
+    const prevScrollX = window.scrollX;
+    const prevScrollY = window.scrollY;
 
     try {
+        if (prevScrollX || prevScrollY) {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            await nextFrame();
+        }
         pdfDocument = createPdfDocument(data);
         await nextFrame();
         togglePdfLoader(true, t('preparingBiodata'));
@@ -339,34 +444,28 @@ async function handleMobilePdfDownload(data, job) {
         setPdfLoaderMessage(t('generatingPdf'));
 
         const fileName = getPdfFileName(data);
-        const html2canvasOptions = {
-            scale: Math.min(1.45, window.devicePixelRatio || 1.25),
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: '#ffffff',
-            logging: false,
-            imageTimeout: 15000,
-            removeContainer: true,
-            scrollX: 0,
-            scrollY: 0,
-            width: PDF_CAPTURE_WIDTH,
-            height: captureHeight,
-            windowWidth: PDF_CAPTURE_WIDTH,
-            windowHeight: captureHeight
-        };
-
-        const blob = await job.wait(createMobilePdfBlob(pdfDocument, html2canvasOptions));
+        const blob = await job.wait(createDirectPdfBlob(pdfDocument, captureHeight));
         job.controller.signal.throwIfAborted();
         if (!(blob instanceof Blob) || blob.size < 100) throw new Error('PDF_EMPTY');
+
+        lastPdfFile = new File([blob], fileName, { type: 'application/pdf' });
+        updateShareButtons(lastPdfFile);
 
         setPdfLoaderMessage(t('startingDownload'));
         triggerBlobDownload(blob, fileName);
         notify('downloadStarted');
+        trackEvent('download_requested', {
+            template_index: store.state.templateIndex,
+            language: store.state.language
+        });
         await wait(500);
         return 'download-requested';
     } finally {
         pdfDocument?.wrapper?.remove();
         togglePdfLoader(false);
+        if (prevScrollX || prevScrollY) {
+            window.scrollTo({ top: prevScrollY, left: prevScrollX, behavior: 'instant' });
+        }
     }
 }
 
@@ -425,16 +524,21 @@ async function handlePrint(data) {
     return 'print-opened';
 }
 
-async function handleDownload() {
+async function runExport(mode = 'download') {
     if (activeJob) return 'busy';
     if (!store.hasContent()) { notify('emptyExport'); return 'empty'; }
     const data = store.getData();
     const errors = contactErrors(data);
     if (Object.keys(errors).length) { notify(Object.values(errors)[0]); return 'invalid'; }
+    trackEvent('download_clicked', {
+        template_index: store.state.templateIndex,
+        language: store.state.language,
+        mode
+    });
     activeJob = createJob();
-    document.querySelectorAll('[data-export]').forEach(button => { button.disabled = true; });
+    setExportButtonsDisabled(true);
     try {
-        return await (isMobilePdfFlow() ? handleMobilePdfDownload(data, activeJob) : handlePrint(data));
+        return await (mode === 'print' ? handlePrint(data) : handleDirectPdfDownload(data, activeJob));
     } catch (error) {
         const cancelled = error.name === 'AbortError';
         if (!cancelled) console.error('Biodata export failed. No document content logged.');
@@ -442,8 +546,29 @@ async function handleDownload() {
         return cancelled ? 'cancelled' : 'failed';
     } finally {
         activeJob = null;
-        document.querySelectorAll('[data-export]').forEach(button => { button.disabled = false; });
+        setExportButtonsDisabled(false);
     }
 }
 
-export { handleDownload, isMobilePdfFlow };
+async function handleDownload() {
+    return runExport('download');
+}
+
+async function handlePrintExport() {
+    return runExport('print');
+}
+
+async function shareLastPdf() {
+    if (!lastPdfFile || typeof navigator.share !== 'function') return 'unavailable';
+    if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [lastPdfFile] })) return 'unavailable';
+    try {
+        await navigator.share({ files: [lastPdfFile], title: lastPdfFile.name.slice(0, -4) });
+        return 'shared';
+    } catch (error) {
+        if (error.name === 'AbortError') return 'cancelled';
+        notify('shareFailed');
+        return 'failed';
+    }
+}
+
+export { handleDownload, handlePrintExport, shareLastPdf, isMobilePdfFlow, computeSafeScale, canvasHasVisibleContent };

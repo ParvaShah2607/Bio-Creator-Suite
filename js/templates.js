@@ -34,6 +34,7 @@ const templates = [
                             ${createDetailRow('Date of Birth', data.dob)}
                             ${createDetailRow('Complexion', data.complexion)}
                             ${createDetailRow('Mother Tongue', data.motherTongue)}
+                            ${createDetailRow('Sub-Caste / Gotra', data.subCaste)}
                             ${createDetailRow('Rashi', data.rashi)}
                             ${createDetailRow('Nakshatra', data.nakshatra)}
                             ${createDetailRow('Education', data.education)}
@@ -50,6 +51,8 @@ const templates = [
                             ${createDetailRow("Mother's Occupation", data.motherOccupation)}
                             ${createDetailRow('Siblings', data.siblings)}
                             ${createDetailRow('Family Type', data.familyType)}
+                            ${createDetailRow('Family Status', data.familyStatus)}
+                            ${createDetailRow('About Family', data.aboutFamily)}
                         </div>
                     </div>
                 </div>
@@ -58,6 +61,7 @@ const templates = [
                     <h3 style="font-size: 12px; letter-spacing: 2px; color: #6366f1; margin: 0 0 12px 0; text-transform: uppercase;">Contact Information</h3>
                     <div style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 12px; padding: 20px; color: white;">
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px;">
+                            <div><strong>Contact Person:</strong> ${data.contactPerson || '-'}</div>
                             <div><strong>Contact:</strong> ${data.contactNumber || '-'}</div>
                             <div><strong>Email:</strong> ${data.email || '-'}</div>
                             <div style="grid-column: span 2;"><strong>Address:</strong> ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</div>
@@ -106,6 +110,7 @@ const templates = [
                         ${createTableRow("Mother's Name", data.motherName, 'Occupation', data.motherOccupation)}
                         ${createTableRowFull('Siblings', data.siblings)}
                         ${createTableRowFull('Family Type', data.familyType)}
+                        ${createTableRowFull('Family Status', data.familyStatus)}
                         ${data.aboutFamily ? createTableRowFull('About Family', data.aboutFamily) : ''}
                     </table>
                 </div>
@@ -114,6 +119,7 @@ const templates = [
                     <h3 style="font-size: 16px; margin: 0 0 12px 0;">संपर्क विवरण</h3>
                     <div style="font-family: 'Inter', sans-serif; font-size: 14px;">
                         <p style="margin: 4px 0;"><strong>Contact Person:</strong> ${data.contactPerson || '-'} | <strong>Phone:</strong> ${data.contactNumber || '-'}</p>
+                        <p style="margin: 4px 0;"><strong>Email:</strong> ${data.email || '-'}</p>
                         <p style="margin: 4px 0;"><strong>Address:</strong> ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</p>
                     </div>
                 </div>
@@ -156,6 +162,7 @@ const templates = [
                                 ${createModernRow('Complexion', data.complexion)}
                                 ${createModernRow('Caste', data.caste + (data.subCaste ? ' (' + data.subCaste + ')' : ''))}
                                 ${createModernRow('Mother Tongue', data.motherTongue)}
+                                ${createModernRow('Nakshatra', data.nakshatra)}
                                 ${createModernRow('Hobbies', data.hobbies)}
                             </div>
                         </div>
@@ -168,6 +175,7 @@ const templates = [
                                 ${createModernRow('Siblings', data.siblings)}
                                 ${createModernRow('Family Type', data.familyType)}
                                 ${createModernRow('Family Status', data.familyStatus)}
+                                ${createModernRow('About Family', data.aboutFamily)}
                             </div>
                         </div>
                     </div>
@@ -175,6 +183,7 @@ const templates = [
                     <div style="margin-top: 20px; background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border-radius: 16px; padding: 20px; color: white;">
                         <h3 style="font-size: 14px; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8;">Contact Details</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                            <div><strong>Contact Person:</strong> ${data.contactPerson || '-'}</div>
                             <div>📞 ${data.contactNumber || '-'}</div>
                             <div>✉️ ${data.email || '-'}</div>
                             <div style="grid-column: span 2;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</div>
@@ -246,6 +255,8 @@ const templates = [
                             ${createRedDetailItem("Mother's Occupation", data.motherOccupation)}
                             ${createRedDetailItem('Siblings', data.siblings, true)}
                             ${createRedDetailItem('Family Type', data.familyType)}
+                            ${createRedDetailItem('Family Status', data.familyStatus)}
+                            ${createRedDetailItem('About Family', data.aboutFamily, true)}
                         </div>
                     </div>
                     
@@ -291,11 +302,14 @@ const templates = [
                             <h3 style="color: white; font-size: 13px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 16px 0; opacity: 0.9;">Personal</h3>
                             <div style="font-size: 13px; color: rgba(255,255,255,0.9);">
                                 ${createGlassRow('Date of Birth', data.dob)}
+                                ${createGlassRow('Complexion', data.complexion)}
                                 ${createGlassRow('Caste', data.caste + (data.subCaste ? ' (' + data.subCaste + ')' : ''))}
                                 ${createGlassRow('Mother Tongue', data.motherTongue)}
                                 ${createGlassRow('Rashi', data.rashi)}
+                                ${createGlassRow('Nakshatra', data.nakshatra)}
                                 ${createGlassRow('Education', data.education)}
                                 ${createGlassRow('Income', data.income)}
+                                ${createGlassRow('Hobbies', data.hobbies)}
                             </div>
                         </div>
                         <div style="background: rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; border: 1px solid rgba(255,255,255,0.1);">
@@ -307,6 +321,8 @@ const templates = [
                                 ${createGlassRow('Occupation', data.motherOccupation)}
                                 ${createGlassRow('Siblings', data.siblings)}
                                 ${createGlassRow('Family Type', data.familyType)}
+                                ${createGlassRow('Family Status', data.familyStatus)}
+                                ${createGlassRow('About Family', data.aboutFamily)}
                             </div>
                         </div>
                     </div>
@@ -314,6 +330,7 @@ const templates = [
                     <div style="background: rgba(0,0,0,0.2); border-radius: 16px; padding: 20px; color: white;">
                         <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 12px 0; opacity: 0.8;">Contact</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                            <div><strong>Contact Person:</strong> ${data.contactPerson || '-'}</div>
                             <div>📞 ${data.contactNumber || '-'}</div>
                             <div>✉️ ${data.email || '-'}</div>
                             <div style="grid-column: span 2;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</div>
@@ -365,6 +382,7 @@ const templates = [
                             ${createDarkRow('Nakshatra', data.nakshatra)}
                             ${createDarkRow('Education', data.education)}
                             ${createDarkRow('Income', data.income)}
+                            ${createDarkRow('Hobbies', data.hobbies)}
                         </div>
                     </div>
                     <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 20px;">
@@ -377,6 +395,7 @@ const templates = [
                             ${createDarkRow('Siblings', data.siblings)}
                             ${createDarkRow('Family Type', data.familyType)}
                             ${createDarkRow('Family Status', data.familyStatus)}
+                            ${createDarkRow('About Family', data.aboutFamily)}
                         </div>
                     </div>
                 </div>
@@ -384,6 +403,7 @@ const templates = [
                 <div style="margin-top: 20px; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); border-radius: 16px; padding: 20px;">
                     <h3 style="font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin: 0 0 12px 0; opacity: 0.9;">Contact Information</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px;">
+                        <div><strong>Contact Person:</strong> ${data.contactPerson || '-'}</div>
                         <div>📞 ${data.contactNumber || '-'}</div>
                         <div>✉️ ${data.email || '-'}</div>
                         <div style="grid-column: span 2;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</div>
@@ -421,9 +441,14 @@ const templates = [
                         ${createPinkDetailItem('Height', data.height)}
                         ${createPinkDetailItem('Religion', data.religion)}
                         ${createPinkDetailItem('Caste', data.caste)}
+                        ${createPinkDetailItem('Sub-Caste / Gotra', data.subCaste)}
                         ${createPinkDetailItem('Mother Tongue', data.motherTongue)}
+                        ${createPinkDetailItem('Complexion', data.complexion)}
+                        ${createPinkDetailItem('Rashi', data.rashi)}
+                        ${createPinkDetailItem('Nakshatra', data.nakshatra)}
                         ${createPinkDetailItem('Education', data.education)}
                         ${createPinkDetailItem('Income', data.income)}
+                        ${createPinkDetailItem('Hobbies', data.hobbies)}
                     </div>
                 </div>
                 
@@ -436,12 +461,15 @@ const templates = [
                         ${createPinkDetailItem('Occupation', data.motherOccupation)}
                         ${createPinkDetailItem('Siblings', data.siblings, true)}
                         ${createPinkDetailItem('Family Type', data.familyType)}
+                        ${createPinkDetailItem('Family Status', data.familyStatus)}
+                        ${createPinkDetailItem('About Family', data.aboutFamily, true)}
                     </div>
                 </div>
                 
                 <div style="background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); border-radius: 20px; padding: 20px; color: white; text-align: center;">
                     <h3 style="font-size: 16px; margin: 0 0 12px 0;">Contact Details</h3>
                     <div style="font-family: 'Inter', sans-serif; font-size: 14px;">
+                        <p style="margin: 4px 0;"><strong>Contact Person:</strong> ${data.contactPerson || '-'}</p>
                         <p style="margin: 4px 0;">📞 ${data.contactNumber || '-'} | ✉️ ${data.email || '-'}</p>
                         <p style="margin: 4px 0;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</p>
                     </div>
@@ -484,8 +512,10 @@ const templates = [
                         ${createGreenItem('Mother Tongue', data.motherTongue)}
                         ${createGreenItem('Complexion', data.complexion)}
                         ${createGreenItem('Rashi', data.rashi)}
+                        ${createGreenItem('Nakshatra', data.nakshatra)}
                         ${createGreenItem('Education', data.education)}
                         ${createGreenItem('Income', data.income)}
+                        ${createGreenItem('Hobbies', data.hobbies)}
                     </div>
                 </div>
                 
@@ -498,12 +528,15 @@ const templates = [
                         ${createGreenItem('Occupation', data.motherOccupation)}
                         ${createGreenItem('Siblings', data.siblings)}
                         ${createGreenItem('Family Type', data.familyType)}
+                        ${createGreenItem('Family Status', data.familyStatus)}
+                        ${createGreenItem('About Family', data.aboutFamily)}
                     </div>
                 </div>
                 
                 <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-radius: 16px; padding: 20px; color: white;">
                     <h3 style="font-size: 15px; margin: 0 0 12px 0;">Contact Details</h3>
                     <div style="font-size: 14px;">
+                        <p style="margin: 4px 0;"><strong>Contact Person:</strong> ${data.contactPerson || '-'}</p>
                         <p style="margin: 4px 0;">📞 ${data.contactNumber || '-'} | ✉️ ${data.email || '-'}</p>
                         <p style="margin: 4px 0;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</p>
                     </div>
@@ -560,6 +593,7 @@ const templates = [
                                 ${createBlueTableRow('Siblings', data.siblings)}
                                 ${createBlueTableRow('Family Type', data.familyType)}
                                 ${createBlueTableRow('Family Status', data.familyStatus)}
+                                ${createBlueTableRow('About Family', data.aboutFamily)}
                             </table>
                         </div>
                     </div>
@@ -567,7 +601,8 @@ const templates = [
                     <div style="margin-top: 24px; background: #f0f9ff; border-radius: 12px; padding: 20px; border: 1px solid #bfdbfe;">
                         <h3 style="font-size: 14px; color: #1e40af; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 12px 0;">Contact Information</h3>
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; color: #1e3a8a;">
-                            <div>📞 ${data.contactNumber || '-'}</div>
+                            <div><strong>Contact Person:</strong> ${data.contactPerson || '-'}</div>
+                        <div>📞 ${data.contactNumber || '-'}</div>
                             <div>✉️ ${data.email || '-'}</div>
                             <div style="grid-column: span 2;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</div>
                         </div>
@@ -605,15 +640,19 @@ const templates = [
                 
                 <div style="background: rgba(255,255,255,0.1); border-radius: 20px; padding: 24px; margin-bottom: 16px;">
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px;">
+                        ${createPurpleRow('Date of Birth', data.dob)}
                         ${createPurpleRow('Religion', data.religion)}
                         ${createPurpleRow('Caste', data.caste)}
                         ${createPurpleRow('Gotra', data.subCaste)}
+                        ${createPurpleRow('Complexion', data.complexion)}
                         ${createPurpleRow('Mother Tongue', data.motherTongue)}
                         ${createPurpleRow('Rashi', data.rashi)}
+                        ${createPurpleRow('Nakshatra', data.nakshatra)}
                         ${createPurpleRow('Income', data.income)}
+                        ${createPurpleRow('Hobbies', data.hobbies)}
                     </div>
                 </div>
-                
+
                 <div style="background: rgba(255,255,255,0.1); border-radius: 20px; padding: 24px; margin-bottom: 16px;">
                     <h3 style="font-size: 12px; letter-spacing: 2px; margin: 0 0 16px 0; opacity: 0.8;">FAMILY</h3>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px;">
@@ -621,11 +660,14 @@ const templates = [
                         ${createPurpleRow('Mother', data.motherName + (data.motherOccupation ? ' (' + data.motherOccupation + ')' : ''))}
                         ${createPurpleRow('Siblings', data.siblings)}
                         ${createPurpleRow('Family Type', data.familyType)}
+                        ${createPurpleRow('Family Status', data.familyStatus)}
+                        ${createPurpleRow('About Family', data.aboutFamily)}
                     </div>
                 </div>
-                
+
                 <div style="background: rgba(0,0,0,0.2); border-radius: 20px; padding: 20px; text-align: center;">
                     <div style="font-size: 14px;">
+                        <p style="margin: 4px 0;"><strong>Contact Person:</strong> ${data.contactPerson || '-'}</p>
                         <p style="margin: 4px 0;">📞 ${data.contactNumber || '-'} | ✉️ ${data.email || '-'}</p>
                         <p style="margin: 4px 0; opacity: 0.9;">📍 ${data.address || '-'}${data.city ? ', ' + data.city : ''}${data.state ? ', ' + data.state : ''}</p>
                     </div>
