@@ -75,6 +75,7 @@ const PDF_LOADER_ID = 'pdfDownloadOverlay';
 const MOBILE_PDF_BREAKPOINT = 768;
 const PDF_GENERATION_TIMEOUT_MS = 45000;
 const PDF_CAPTURE_WIDTH = 794;
+const PDF_PAGE_HEIGHT = Math.floor(PDF_CAPTURE_WIDTH * 297 / 210); // A4 at the capture width
 let activeJob = null;
 
 function notify(key) {
@@ -168,6 +169,8 @@ function createPdfDocument(data) {
     paperNode.style.paddingBottom = '0';
     paperNode.style.boxShadow = 'none';
     paperNode.style.margin = '0';
+    // In normal flow, so html2pdf's container grows with the content and its page-break spacers.
+    paperNode.style.position = 'static';
     paperNode.style.background = '#ffffff';
     paperNode.style.borderRadius = '0';
     paperNode.style.overflow = 'visible';
@@ -293,10 +296,10 @@ function createPdfBlobFromCanvas(canvas) {
     return pdf.output('blob');
 }
 
-async function createMobilePdfBlob(pdfDocument, html2canvasOptions) {
+async function createMobilePdfBlob(pdfDocument, captureHeight, html2canvasOptions) {
     if (typeof window.html2canvas === 'function' && window.jspdf?.jsPDF) {
         const canvas = await withTimeout(
-            window.html2canvas(pdfDocument.wrapper, html2canvasOptions),
+            window.html2canvas(pdfDocument.paperNode, { ...html2canvasOptions, height: captureHeight, windowHeight: captureHeight }),
             PDF_GENERATION_TIMEOUT_MS,
             'PDF preview generation took too long. Please try again after closing other tabs.'
         );
@@ -319,8 +322,9 @@ async function createMobilePdfBlob(pdfDocument, html2canvasOptions) {
                 orientation: 'portrait',
                 compress: true
             },
-            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-        }).from(pdfDocument.wrapper).outputPdf('blob'),
+            // 'avoid-all' on single-page content pushes it all to page 2, leaving page 1 blank.
+            pagebreak: { mode: captureHeight > PDF_PAGE_HEIGHT ? ['avoid-all', 'css', 'legacy'] : ['css', 'legacy'] }
+        }).from(pdfDocument.paperNode).outputPdf('blob'),
         PDF_GENERATION_TIMEOUT_MS,
         'PDF generation took too long. Please try again after closing other tabs.'
     );
@@ -349,13 +353,12 @@ async function handleMobilePdfDownload(data, job) {
             removeContainer: true,
             scrollX: 0,
             scrollY: 0,
+            // No fixed height: page-break spacers make the content taller than it measured.
             width: PDF_CAPTURE_WIDTH,
-            height: captureHeight,
-            windowWidth: PDF_CAPTURE_WIDTH,
-            windowHeight: captureHeight
+            windowWidth: PDF_CAPTURE_WIDTH
         };
 
-        const blob = await job.wait(createMobilePdfBlob(pdfDocument, html2canvasOptions));
+        const blob = await job.wait(createMobilePdfBlob(pdfDocument, captureHeight, html2canvasOptions));
         job.controller.signal.throwIfAborted();
         if (!(blob instanceof Blob) || blob.size < 100) throw new Error('PDF_EMPTY');
 
