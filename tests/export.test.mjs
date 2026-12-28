@@ -21,11 +21,11 @@ test('desktop print documents preserve safe text, watermark and all four scripts
             const result = await browser.evaluate(`(async()=>{
                 const {store}=await import('/js/state.js');
                 const {applyLanguage}=await import('/js/localization.js');
-                const {handlePrintExport}=await import('/js/export.js');
+                const {handleDownload}=await import('/js/export.js');
                 applyLanguage(${JSON.stringify(language)});
                 store.setField('fullName',${JSON.stringify(name)});
                 store.selectTemplate(9);
-                const result=await handlePrintExport();
+                const result=await handleDownload();
                 const doc=window.lastPrintWindow.document;
                 const expected=(await import('/js/filename.js')).getPdfFileName(store.getData()).slice(0,-4);
                 return {result,name:doc.querySelector('.biodata-wrapper').textContent.includes(${JSON.stringify(name)}),scripts:doc.querySelectorAll('script').length,watermark:!!doc.querySelector('.template-document > .persistent-watermark'),lang:doc.documentElement.lang,closed:window.lastPrintWindow.closed,named:doc.title===expected,url:window.lastPrintWindow.location.pathname};
@@ -53,13 +53,13 @@ test('empty guard, popup recovery, photo decoding and cancelled/failed mobile ex
         await browser.open();
         const result = await browser.evaluate(`(async () => {
             const { store } = await import('/js/state.js');
-            const { handleDownload, handlePrintExport } = await import('/js/export.js');
+            const { handleDownload } = await import('/js/export.js');
             const { selectPhoto, removePhoto } = await import('/js/photo.js');
             const empty = await handleDownload();
             store.setField('fullName','Synthetic export');
             const originalOpen = window.open;
             window.open = () => null;
-            const blocked = await handlePrintExport();
+            const blocked = await handleDownload();
             window.open = originalOpen;
             const canvas = document.createElement('canvas');canvas.width=10;canvas.height=10;
             canvas.getContext('2d').fillRect(0,0,10,10);

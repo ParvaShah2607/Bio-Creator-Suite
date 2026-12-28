@@ -69,9 +69,7 @@
 .clarity section { scroll-margin-top: 90px; }
 .clarity .biodata-paper { color: #1e293b; padding-bottom: 0; }
 .clarity #reviewTab .form-tab-nav { margin-bottom: 20px; gap: 16px; }
-.clarity #reviewTab .export-actions { margin-top: 8px; }
-.clarity .export-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.clarity .preview-actions .export-actions { justify-content: center; }
+.clarity #reviewTab > [data-export] { margin-top: 4px; }
 .clarity .hero {
     min-height: auto; padding: 140px 32px 72px; display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px;
