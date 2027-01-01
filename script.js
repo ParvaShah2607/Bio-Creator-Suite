@@ -3,7 +3,7 @@ import { sampleData, defaultPhoto } from './js/sample.js';
 import { t, applyLanguage, detectLanguageFromUrl } from './js/localization.js';
 import { templates } from './js/templates.js';
 import { renderTemplateInto } from './js/rendering.js';
-import { handleDownload, isMobilePdfFlow } from './js/export.js';
+import { setupPdfSharing, handleDownload, isMobilePdfFlow } from './js/export.js';
 import { contactErrors, calculateAge } from './js/validation.js';
 import { selectPhoto, removePhoto } from './js/photo.js';
 import { loadDraft, autosaveDraft, restoreChoices, discardDraft } from './js/draft.js';
@@ -12,6 +12,10 @@ import { setupDialogKeyboard } from './js/dialogs.js';
 const byId = id => document.getElementById(id);
 let previewFrame;
 let lastEditorFocus;
+function track(event, { templateIndex, language } = store.state) {
+    window.gtag?.('event', event, { template_index: templateIndex, language });
+}
+
 let previousState = store.state;
 
 function announce(message) { byId('creatorStatus').textContent = message; }
@@ -278,6 +282,8 @@ function initialize() {
         store.setField('age', age);
     });
     restoreChoices(draft);
+    setupPdfSharing(validateForExport);
+    byId('biodataForm').addEventListener('input', () => track('form_started'), { once: true });
     autosaveDraft(() => announce(t('draftStorageError')));
     byId('clearData')?.addEventListener('click', () => {
         if (!confirm(t('clearConfirm'))) return;
@@ -312,6 +318,7 @@ function initialize() {
             const button = event.target.closest('[data-template-idx]');
             if (!button) return;
             store.selectTemplate(Number(button.dataset.templateIdx));
+            track('template_selected');
             if (id === 'templateGallery') switchToTab('personal');
         });
     }
@@ -324,8 +331,12 @@ function initialize() {
     document.addEventListener('biodata:language', refreshLanguage);
     document.addEventListener('biodata:storage-error', () => announce(t('languageStorageError')));
     byId('languageSelect').addEventListener('change', event => applyLanguage(event.target.value));
-    document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => {
-        if (validateForExport()) handleDownload();
+    document.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', async () => {
+        const state = store.state;
+        track('download_clicked', state);
+        if (!validateForExport()) return;
+        const result = await handleDownload();
+        if (result === 'download-requested' || result === 'print-opened') track('download_requested', state);
     }));
     applyLanguage(detectLanguageFromUrl());
     window.addEventListener('resize', () => {

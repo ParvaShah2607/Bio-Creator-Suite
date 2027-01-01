@@ -330,7 +330,43 @@ async function createMobilePdfBlob(pdfDocument, captureHeight, html2canvasOption
     );
 }
 
-async function handleMobilePdfDownload(data, job) {
+let shareFile = null;
+const shareButtons = () => document.querySelectorAll('[data-share-pdf]');
+
+function refreshShareButtons() {
+    for (const button of shareButtons()) {
+        button.hidden = !shareFile && isMobilePdfFlow();
+        button.textContent = t(shareFile ? 'sharePdf' : 'prepareShare');
+    }
+}
+
+function canShare(file) {
+    try { return !!navigator.share && !!navigator.canShare?.({ files: [file] }); }
+    catch { return false; }
+}
+
+export function setupPdfSharing(validate) {
+    if (!canShare(new File(['%PDF-1.4'], 'Biodata.pdf', { type: 'application/pdf' }))) return;
+    store.subscribe(() => {
+        shareFile = null;
+        refreshShareButtons();
+    });
+    window.addEventListener('resize', refreshShareButtons);
+    for (const button of shareButtons()) {
+        button.addEventListener('click', async () => {
+            if (!shareFile) {
+                if (validate()) await handleDownload(true);
+                return;
+            }
+            try { await navigator.share({ files: [shareFile] }); }
+            catch (error) { if (error.name !== 'AbortError') notify('shareFailed'); }
+        });
+    }
+    refreshShareButtons();
+}
+
+async function generatePdf(data, job, shareOnly) {
+    const snapshot = store.state;
     let pdfDocument;
 
     try {
@@ -362,6 +398,17 @@ async function handleMobilePdfDownload(data, job) {
         job.controller.signal.throwIfAborted();
         if (!(blob instanceof Blob) || blob.size < 100) throw new Error('PDF_EMPTY');
 
+        if (navigator.canShare && snapshot === store.state) {
+            const file = new File([blob], 'Biodata.pdf', { type: 'application/pdf' });
+            if (canShare(file)) {
+                shareFile = file;
+                refreshShareButtons();
+            }
+        }
+        if (shareOnly) {
+            if (!shareFile) notify('shareFailed');
+            return shareFile ? 'ready' : 'failed';
+        }
         setPdfLoaderMessage(t('startingDownload'));
         triggerBlobDownload(blob, fileName);
         notify('downloadStarted');
@@ -428,16 +475,16 @@ async function handlePrint(data) {
     return 'print-opened';
 }
 
-async function handleDownload() {
+async function handleDownload(shareOnly = false) {
     if (activeJob) return 'busy';
     if (!store.hasContent()) { notify('emptyExport'); return 'empty'; }
     const data = store.getData();
     const errors = contactErrors(data);
     if (Object.keys(errors).length) { notify(Object.values(errors)[0]); return 'invalid'; }
     activeJob = createJob();
-    document.querySelectorAll('[data-export]').forEach(button => { button.disabled = true; });
+    document.querySelectorAll('[data-export], [data-share-pdf]').forEach(button => { button.disabled = true; });
     try {
-        return await (isMobilePdfFlow() ? handleMobilePdfDownload(data, activeJob) : handlePrint(data));
+        return await (shareOnly || isMobilePdfFlow() ? generatePdf(data, activeJob, shareOnly) : handlePrint(data));
     } catch (error) {
         const cancelled = error.name === 'AbortError';
         if (!cancelled) console.error('Biodata export failed. No document content logged.');
@@ -445,7 +492,7 @@ async function handleDownload() {
         return cancelled ? 'cancelled' : 'failed';
     } finally {
         activeJob = null;
-        document.querySelectorAll('[data-export]').forEach(button => { button.disabled = false; });
+        document.querySelectorAll('[data-export], [data-share-pdf]').forEach(button => { button.disabled = false; });
     }
 }
 

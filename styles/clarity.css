@@ -199,7 +199,8 @@
     .clarity .modal-body { flex-direction: column; }
     .clarity .template-sidebar { width: 100%; padding: 12px; max-height: 160px; overflow: auto; border: 0; flex-shrink: 0; }
     .clarity .template-thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .clarity .preview-actions { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+    .clarity [data-export-status] { flex-basis: 100%; }
+    .clarity .preview-actions { flex-direction: row; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     .clarity .preview-wrapper { flex: 1 1 auto; overflow: auto; }
     #fieldChoices { grid-template-columns: minmax(0, 1fr); }
     #fieldDialog { max-height: 94dvh; padding: 20px; }

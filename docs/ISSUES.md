@@ -1,6 +1,6 @@
 # biodata-pro: issue tracker
 
-Last updated: 2026-12-27. Read this whole file before changing code.
+Last updated: 2027-01-01. Read this whole file before changing code.
 
 ## Status
 
@@ -11,12 +11,12 @@ Last updated: 2026-12-27. Read this whole file before changing code.
 | 3 | Weak SEO and social sharing | Mixed | **Partly fixed** (landing pages pending) |
 | 4 | Weak PDF quality | Medium | Pending |
 | 5 | Large photos slow the form | Easy | **Fixed** |
-| 6 | Unversioned third-party script | Easy | Pending |
-| 7 | Internal files are public | Easy | Pending |
-| 8 | No WhatsApp share or usage tracking | Easy | Pending |
-| 9 | Marketing claims that may be untrue | Easy | Pending |
+| 6 | Unversioned third-party script | Easy | **Fixed locally** |
+| 7 | Internal files are public | Easy | **Fixed locally** |
+| 8 | No WhatsApp share or usage tracking | Easy | **Fixed locally** |
+| 9 | Marketing claims that may be untrue | Easy | **Fixed locally** |
 
-Top 5 (issues 1–5): 2 fixed, 1 partly fixed, 2 pending. Issues 6–9: all pending.
+Top 5 (issues 1–5): 2 fixed, 1 partly fixed, 2 pending. Issues 6-9: fixed locally.
 Payment work is in [PAYMENT_BLUEPRINT.md](PAYMENT_BLUEPRINT.md).
 
 **Fixed means fixed in the working tree. It was not committed or deployed when this was written.**
@@ -52,14 +52,23 @@ Check `git status` and `git log` first.
 ### Mobile menu (added later on 2026-12-27)
 - The open menu was only 40px tall because `backdrop-filter` on the header contained it. Fixed in `styles/clarity.css`; the close (✕) icon now shows too. Do not add `backdrop-filter` back to `.navbar`.
 
+### 6-9. Local fixes (2027-01-01)
+- The wedding card loads html2canvas 1.4.1 from js/vendor/. The preview server allows that file.
+- Pages excludes internal files. List each script/ file explicitly because excluding "script" also removed script.js in a previous deployment. Public repository files remain visible on GitHub.
+- On supported devices, download on mobile or prepare a PDF on desktop, then tap Share PDF and choose an app. Editing invalidates the file. Analytics events form_started, template_selected, download_clicked and download_requested include only template index and language as custom parameters. Opening desktop print counts as a request.
+- Removed unverified user counts. Payment claims remain in PAYMENT_BLUEPRINT.md.
+- Regression checks live in tests/sharing.test.mjs.
+
 ### Still to check by a human
+- After deployment, check script.js and js/vendor/html2canvas.min.js return 200 and docs/ISSUES.md, README.md, package.json and script/serve-static.mjs return 404.
+- Check sharing to WhatsApp on a real device.
 - Upload a camera photo on a real Android phone and iPhone (size, rotation).
 - Have native speakers check the new Hindi, Gujarati and Marathi text.
 - After deploy: submit the sitemap in Google Search Console and test a WhatsApp link preview.
 
 ## Pending
 
-Suggested order: 2 → 4 → 6 → 9 → 7 → 8 → 3b.
+Suggested order: 2, 4, then 3b.
 
 ### 2. Templates drop entered details
 
@@ -92,23 +101,6 @@ Ask the owner before changing how a template looks.
 - **Phones:** `js/export.js` `html2canvasOptions` uses `scale: Math.min(1.45, window.devicePixelRatio || 1.25)`, about 139 DPI. Try `scale: 2.5`. Test on a low-end Android and an iPhone; if it crashes or renders blank, fall back to 2.
 - **Desktop:** users get a popup and print dialog. Make direct download the default (reuse the mobile path) and keep "Print" as a second button.
 - **Done when:** text is sharp at 100% zoom, one-page biodata stays one page, all 4 languages render, tests pass.
-
-### 6. Unversioned third-party script
-- `wedding-card.html` line 19 loads `https://html2canvas.hertzen.com/dist/html2canvas.min.js`.
-- Fix: download a fixed version (1.4.1) into `js/vendor/`, load it locally, and add it to the `script/serve-static.mjs` allowlist.
-
-### 7. Internal files are public
-- `README.md`, `plan.md`, `package.json`, `server/` are reachable on the live site. **This `docs/` folder will be too once pushed.**
-- Fix: add `_config.yml` with an `exclude:` list (`docs`, `server`, `client`, `shared`, `script`, `tests`, `plan.md`, `README.md`, `package*.json`, `worker`). Verify with `curl -I` after deploy.
-- This does not hide files in a public GitHub repository.
-
-### 8. WhatsApp share and tracking
-- Add "Share PDF" using `navigator.share({ files: [pdfFile] })` after `navigator.canShare` check. The share must start from a tap, so generate the PDF first, then show the button.
-- Add `gtag` events: `form_started`, `template_selected`, `download_clicked`, `download_requested`. Send template index and language only, never field values.
-
-### 9. Marketing claims
-- `index.html` says "thousands of people trust us", "Join thousands of happy users", "Trusted by thousands of users". Remove unless the owner confirms they are true.
-- The "100% free" claims are handled in the payment blueprint.
 
 ### 3b. Landing pages
 - Build 5–8 static pages: Hindi, Marathi, Gujarati biodata, biodata for boy, for girl, Word format.
