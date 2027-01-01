@@ -36,6 +36,9 @@
     overflow-x: visible;
 }
 [hidden] { display: none !important; }
+.guide-directory { padding-block: 40px; }
+.guide-directory nav { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 20px; }
+.guide-directory a { color: #762746; text-decoration: underline; text-underline-offset: 4px; }
 .clarity :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .clarity button, .clarity input, .clarity select, .clarity textarea { font: inherit; }
 .clarity button, .clarity .btn { min-height: 44px; }

@@ -1,5 +1,6 @@
 export const uiCopy = {
     en: {
+        guideTitle: 'Marriage biodata guides',
         heroBadge: 'YOUR STORY, WITH CARE',
         heroTitle: 'Your biodata.<br>Clear. Complete.<br><span class="gradient-text">Beautifully yours.</span>',
         heroSubtitle: 'Create a marriage biodata that feels like you. Choose what to share. We will help with the rest.',
@@ -35,6 +36,7 @@ export const uiCopy = {
         languageStorageError: 'Language preference could not be stored. This selection still works for this tab.'
     },
     hi: {
+        guideTitle: 'विवाह बायोडाटा गाइड',
         heroBadge: 'आपकी कहानी, सादगी से', heroTitle: 'आपका बायोडाटा।<br>स्पष्ट और संपूर्ण।<br><span class="gradient-text">आपके जैसा।</span>',
         heroSubtitle: 'अपनी पसंद का विवाह बायोडाटा बनाएं। आप तय करें कि कौन-सी जानकारी साझा करनी है।',
         heroPrimary: 'मेरा बायोडाटा बनाएं', heroSecondary: 'टेम्पलेट देखें', createBadge: 'आपका निजी कार्यक्षेत्र', createTitle: 'आपके बारे में कुछ बातें।',
@@ -65,6 +67,7 @@ export const uiCopy = {
         languageStorageError: 'भाषा की पसंद सहेजी नहीं जा सकी। इस टैब में चयन काम करता रहेगा।'
     },
     gu: {
+        guideTitle: 'લગ્નના બાયોડાટા માટે માર્ગદર્શન',
         heroBadge: 'તમારી વાત, કાળજી સાથે', heroTitle: 'તમારો બાયોડેટા.<br>સ્પષ્ટ અને સંપૂર્ણ.<br><span class="gradient-text">તમારા જેવો.</span>',
         heroSubtitle: 'તમને ગમે એવો લગ્ન બાયોડેટા બનાવો. કઈ માહિતી આપવી તે તમે નક્કી કરો.',
         heroPrimary: 'મારો બાયોડેટા બનાવો', heroSecondary: 'ટેમ્પલેટ જુઓ', createBadge: 'તમારું ખાનગી કાર્યસ્થળ', createTitle: 'તમારા વિશે થોડી વાતો.',
@@ -95,6 +98,7 @@ export const uiCopy = {
         languageStorageError: 'ભાષાની પસંદગી સાચવી શકાઈ નહીં. આ ટેબમાં પસંદગી કામ કરતી રહેશે.'
     },
     mr: {
+        guideTitle: 'विवाह बायोडाटा मार्गदर्शक',
         heroBadge: 'तुमची गोष्ट, जपून', heroTitle: 'तुमचा बायोडाटा.<br>स्पष्ट आणि संपूर्ण.<br><span class="gradient-text">तुमच्यासारखा.</span>',
         heroSubtitle: 'तुम्हाला आवडणारा विवाह बायोडाटा तयार करा. कोणती माहिती द्यायची ते तुम्ही ठरवा.',
         heroPrimary: 'माझा बायोडाटा तयार करा', heroSecondary: 'टेम्पलेट पहा', createBadge: 'तुमचे खासगी कार्यक्षेत्र', createTitle: 'तुमच्याबद्दल थोडेसे.',

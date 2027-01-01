@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://biodata-pro.in/</loc>
-        <lastmod>2026-12-27</lastmod>
+        <lastmod>2027-01-01</lastmod>
     </url>
     <url>
         <loc>https://biodata-pro.in/wedding-card.html</loc>
@@ -12,4 +12,13 @@
         <loc>https://biodata-pro.in/privacy.html</loc>
         <lastmod>2026-12-27</lastmod>
     </url>
+    <!-- guides -->
+    <url><loc>https://biodata-pro.in/marriage-biodata-in-hindi.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-in-gujarati.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-in-marathi.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-for-boy.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-for-girl.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-word-format.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-pdf.html</loc></url>
+    <url><loc>https://biodata-pro.in/marriage-biodata-samples.html</loc></url>
 </urlset>
