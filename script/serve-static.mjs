@@ -7,6 +7,12 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.xml': 'application/xml', '.txt': 'text/plain' };
 const publicFiles = new Set(['index.html', 'Marriage-Biodata.html', 'script.js', 'js/vendor/html2canvas.min.js', 'style.css', 'privacy.html', 'wedding-card.html', 'favicon.png', 'favicon.svg', 'favicon.ico', 'assets/preview.png', 'robots.txt', 'sitemap.xml']);
 
+types['.webp'] = 'image/webp';
+for (const image of ['guide-0.webp', 'guide-1.webp', 'guide-2.webp']) publicFiles.add('assets/' + image);
+for (const slug of ['in-hindi', 'in-gujarati', 'in-marathi', 'for-boy', 'for-girl', 'word-format', 'pdf', 'samples']) {
+    publicFiles.add('marriage-biodata-' + slug + '.html');
+}
+
 export function createStaticServer() {
     return createServer(async (request, response) => {
         if (!['GET', 'HEAD'].includes(request.method)) {

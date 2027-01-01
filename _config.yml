@@ -5,6 +5,7 @@ exclude:
   - client
   - shared
   - script/build.ts
+  - script/guides.mjs
   - script/serve-static.mjs
   - tests
   - features

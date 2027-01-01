@@ -8,7 +8,7 @@ Last updated: 2027-01-01. Read this whole file before changing code.
 |---|---|---|---|
 | 1 | Draft lost on refresh | Easy | **Fixed** |
 | 2 | Templates drop entered details | Medium | Pending |
-| 3 | Weak SEO and social sharing | Mixed | **Partly fixed** (landing pages pending) |
+| 3 | Weak SEO and social sharing | Mixed | **Fixed locally** (indexing pending deployment) |
 | 4 | Weak PDF quality | Medium | Pending |
 | 5 | Large photos slow the form | Easy | **Fixed** |
 | 6 | Unversioned third-party script | Easy | **Fixed locally** |
@@ -16,10 +16,10 @@ Last updated: 2027-01-01. Read this whole file before changing code.
 | 8 | No WhatsApp share or usage tracking | Easy | **Fixed locally** |
 | 9 | Marketing claims that may be untrue | Easy | **Fixed locally** |
 
-Top 5 (issues 1–5): 2 fixed, 1 partly fixed, 2 pending. Issues 6-9: fixed locally.
+Issues 2 and 4 remain pending. Issue 3 needs post-deployment verification.
 Payment work is in [PAYMENT_BLUEPRINT.md](PAYMENT_BLUEPRINT.md).
 
-**Fixed means fixed in the working tree. It was not committed or deployed when this was written.**
+**Fixed means implemented locally. Verify deployment separately.**
 Check `git status` and `git log` first.
 
 ## Project rules for any agent
@@ -49,6 +49,12 @@ Check `git status` and `git log` first.
 - Absolute `og:image` / `twitter:image`; description and social tags on `wedding-card.html`.
 - `sitemap.xml` now lists three real pages.
 
+### 3b. Landing pages
+- Added eight static guides for Hindi, Gujarati, Marathi, boy, girl, Word format, PDF and sample profiles. The Word guide provides copyable text for editing in Word.
+- Edit `script/guides.mjs` and run `node script/guides.mjs` to refresh the HTML, directory links and sitemap. Publish the generated files with the site. No build step runs on Pages.
+- For new URLs, update the local preview allowlist in `script/serve-static.mjs` and the guide inventory in `tests/guides.test.mjs`. The three gallery thumbnails in `assets/guide-*.webp` show the first three designs.
+- After deployment, check each canonical URL returns HTTP 200 and inspect the pages in Search Console.
+
 ### Mobile menu (added later on 2026-12-27)
 - The open menu was only 40px tall because `backdrop-filter` on the header contained it. Fixed in `styles/clarity.css`; the close (✕) icon now shows too. Do not add `backdrop-filter` back to `.navbar`.
 
@@ -68,7 +74,7 @@ Check `git status` and `git log` first.
 
 ## Pending
 
-Suggested order: 2, 4, then 3b.
+Suggested order: 2, then 4.
 
 ### 2. Templates drop entered details
 
@@ -101,8 +107,3 @@ Ask the owner before changing how a template looks.
 - **Phones:** `js/export.js` `html2canvasOptions` uses `scale: Math.min(1.45, window.devicePixelRatio || 1.25)`, about 139 DPI. Try `scale: 2.5`. Test on a low-end Android and an iPhone; if it crashes or renders blank, fall back to 2.
 - **Desktop:** users get a popup and print dialog. Make direct download the default (reuse the mobile path) and keep "Print" as a second button.
 - **Done when:** text is sharp at 100% zoom, one-page biodata stays one page, all 4 languages render, tests pass.
-
-### 3b. Landing pages
-- Build 5–8 static pages: Hindi, Marathi, Gujarati biodata, biodata for boy, for girl, Word format.
-- Each needs its own title, description, canonical, real sample content, a link to `/?lang=xx#create`, and a sitemap entry. No near-duplicate pages.
-- Also add each page to the `script/serve-static.mjs` allowlist.
