@@ -1,0 +1,23 @@
+# Keep script.js public. Pages also matches prefixes when excluding "script".
+exclude:
+  - docs
+  - server
+  - client
+  - shared
+  - script/build.ts
+  - script/serve-static.mjs
+  - tests
+  - features
+  - node_modules
+  - worker
+  - README.md
+  - plan.md
+  - MOBILE_FIXES_IMPLEMENTED.md
+  - package.json
+  - package-lock.json
+  - components.json
+  - drizzle.config.ts
+  - postcss.config.js
+  - tsconfig.json
+  - vite-plugin-meta-images.ts
+  - vite.config.ts
